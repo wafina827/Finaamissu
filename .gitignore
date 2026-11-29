@@ -1,0 +1,22 @@
+﻿# Backend
+backend/node_modules/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/dist/
+backend/coverage/
+
+# Flutter
+frontend/finaamisu_app/.dart_tool/
+frontend/finaamisu_app/build/
+frontend/finaamisu_app/.flutter-plugins
+frontend/finaamisu_app/.flutter-plugins-dependencies
+frontend/finaamisu_app/.packages
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
