@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,10 +7,7 @@ import '../config/api_config.dart';
 
 class ApiService {
   // GET
-  static Future<dynamic> get(
-    String endpoint, {
-    String? token,
-  }) async {
+  static Future<dynamic> get(String endpoint, {String? token}) async {
     final response = await http.get(
       Uri.parse('${ApiConfig.baseUrl}$endpoint'),
       headers: {
@@ -62,10 +58,7 @@ class ApiService {
   }
 
   // DELETE
-  static Future<dynamic> delete(
-    String endpoint, {
-    String? token,
-  }) async {
+  static Future<dynamic> delete(String endpoint, {String? token}) async {
     final response = await http.delete(
       Uri.parse('${ApiConfig.baseUrl}$endpoint'),
       headers: {
@@ -98,18 +91,11 @@ class ApiService {
     request.fields.addAll(fields);
 
     if (image != null) {
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'image',
-          image.path,
-        ),
-      );
+      request.files.add(await http.MultipartFile.fromPath('image', image.path));
     }
 
     final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(
-      streamedResponse,
-    );
+    final response = await http.Response.fromStream(streamedResponse);
 
     return _handleResponse(response);
   }
@@ -135,18 +121,11 @@ class ApiService {
     request.fields.addAll(fields);
 
     if (image != null) {
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'image',
-          image.path,
-        ),
-      );
+      request.files.add(await http.MultipartFile.fromPath('image', image.path));
     }
 
     final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(
-      streamedResponse,
-    );
+    final response = await http.Response.fromStream(streamedResponse);
 
     return _handleResponse(response);
   }
@@ -165,8 +144,7 @@ class ApiService {
       }
     }
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return data;
     }
 

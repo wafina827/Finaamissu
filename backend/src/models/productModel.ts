@@ -9,6 +9,7 @@ export const getAllProducts = async () => {
     FROM products
     JOIN categories
       ON products.category_id = categories.id
+    WHERE products.is_active = TRUE
     ORDER BY products.id DESC
   `);
 
@@ -17,7 +18,9 @@ export const getAllProducts = async () => {
 
 export const getProductById = async (id: number) => {
   const [rows] = await db.query(
-    'SELECT * FROM products WHERE id = ?',
+    `SELECT *
+     FROM products
+     WHERE id = ? AND is_active = TRUE`,
     [id]
   );
 
@@ -34,8 +37,8 @@ export const createProduct = async (
 ) => {
   const [result] = await db.query(
     `INSERT INTO products
-    (category_id, name, description, price, stock, image)
-    VALUES (?, ?, ?, ?, ?, ?)`,
+    (category_id, name, description, price, stock, image, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, TRUE)`,
     [category_id, name, description, price, stock, image]
   );
 
@@ -53,18 +56,21 @@ export const updateProduct = async (
 ) => {
   const [result] = await db.query(
     `UPDATE products
-    SET category_id = ?, name = ?, description = ?,
-        price = ?, stock = ?, image = ?
-    WHERE id = ?`,
+     SET category_id = ?, name = ?, description = ?,
+         price = ?, stock = ?, image = ?
+     WHERE id = ? AND is_active = TRUE`,
     [category_id, name, description, price, stock, image, id]
   );
 
   return result;
 };
 
+// Soft Delete: menonaktifkan produk tanpa menghapus datanya
 export const deleteProduct = async (id: number) => {
   const [result] = await db.query(
-    'DELETE FROM products WHERE id = ?',
+    `UPDATE products
+     SET is_active = FALSE
+     WHERE id = ? AND is_active = TRUE`,
     [id]
   );
 

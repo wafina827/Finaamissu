@@ -1,11 +1,10 @@
-
-import db from '../config/database.js';
+import db from "../config/database.js";
 
 import type {
   PoolConnection,
   ResultSetHeader,
-  RowDataPacket
-} from 'mysql2/promise';
+  RowDataPacket,
+} from "mysql2/promise";
 
 interface OrderItemInput {
   product_id: number;
@@ -22,6 +21,8 @@ interface ProductRow extends RowDataPacket {
 interface OrderDetailRow extends RowDataPacket {
   order_id: number;
   user_id: number;
+  customer_name: string | null;
+  customer_email: string | null;
   order_date: Date | string;
   total_price: number | string;
   status: string;
@@ -37,19 +38,30 @@ interface OrderDetailRow extends RowDataPacket {
   subtotal: number | string | null;
 }
 
-export type PaymentMethod = 'cash' | 'transfer' | 'ewallet';
+interface OrderListRow extends RowDataPacket {
+  order_id: number;
+  user_id: number;
+  customer_name: string | null;
+  customer_email: string | null;
+  order_date: Date | string;
+  total_price: number | string;
+  status: string;
+  payment_method: string | null;
+  payment_status: string | null;
+  order_item_id: number | null;
+  product_id: number | null;
+  product_name: string | null;
+  product_image: string | null;
+  quantity: number | null;
+  price: number | string | null;
+  subtotal: number | string | null;
+}
 
-export type OrderStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'completed'
-  | 'cancelled';
+export type PaymentMethod = "cash" | "transfer" | "ewallet";
 
-// Membuat error dengan status HTTP
-const createOrderError = (
-  message: string,
-  statusCode: number
-) => {
+export type OrderStatus = "pending" | "confirmed" | "completed" | "cancelled";
+
+const createOrderError = (message: string, statusCode: number) => {
   const error = new Error(message) as Error & {
     statusCode: number;
   };
@@ -62,7 +74,7 @@ const createOrderError = (
 export const createOrder = async (
   userId: number,
   items: OrderItemInput[],
-  paymentMethod: PaymentMethod
+  paymentMethod: PaymentMethod,
 ) => {
   const connection: PoolConnection = await db.getConnection();
 
@@ -70,21 +82,17 @@ export const createOrder = async (
     await connection.beginTransaction();
 
     if (!Number.isInteger(userId) || userId <= 0) {
-      throw createOrderError('User ID tidak valid', 400);
+      throw createOrderError("User ID tidak valid", 400);
     }
 
-    const allowedMethods: PaymentMethod[] = [
-      'cash',
-      'transfer',
-      'ewallet'
-    ];
+    const allowedMethods: PaymentMethod[] = ["cash", "transfer", "ewallet"];
 
     if (!allowedMethods.includes(paymentMethod)) {
-      throw createOrderError('Metode pembayaran tidak valid', 400);
+      throw createOrderError("Metode pembayaran tidak valid", 400);
     }
 
     if (!Array.isArray(items) || items.length === 0) {
-      throw createOrderError('Keranjang masih kosong', 400);
+      throw createOrderError("Keranjang masih kosong", 400);
     }
 
     const itemMap = new Map<number, number>();
@@ -97,34 +105,24 @@ export const createOrder = async (
         !Number.isSafeInteger(item.quantity) ||
         item.quantity <= 0
       ) {
-        throw createOrderError(
-          'Data produk atau jumlah tidak valid',
-          400
-        );
+        throw createOrderError("Data produk atau jumlah tidak valid", 400);
       }
 
-      const currentQuantity =
-        itemMap.get(item.product_id) ?? 0;
+      const currentQuantity = itemMap.get(item.product_id) ?? 0;
 
       const newQuantity = currentQuantity + item.quantity;
 
       if (!Number.isSafeInteger(newQuantity)) {
-        throw createOrderError(
-          'Jumlah produk melebihi batas',
-          400
-        );
+        throw createOrderError("Jumlah produk melebihi batas", 400);
       }
 
       itemMap.set(item.product_id, newQuantity);
     }
 
-    const normalizedItems = Array.from(
-      itemMap,
-      ([product_id, quantity]) => ({
-        product_id,
-        quantity
-      })
-    ).sort((a, b) => a.product_id - b.product_id);
+    const normalizedItems = Array.from(itemMap, ([product_id, quantity]) => ({
+      product_id,
+      quantity,
+    })).sort((a, b) => a.product_id - b.product_id);
 
     let totalPrice = 0;
 
@@ -140,10 +138,10 @@ export const createOrder = async (
     for (const item of normalizedItems) {
       const [rows] = await connection.execute<ProductRow[]>(
         `SELECT id, name, price, stock
-         FROM products
-         WHERE id = ?
-         FOR UPDATE`,
-        [item.product_id]
+           FROM products
+           WHERE id = ?
+           FOR UPDATE`,
+        [item.product_id],
       );
 
       const product = rows[0];
@@ -151,51 +149,40 @@ export const createOrder = async (
       if (!product) {
         throw createOrderError(
           `Produk dengan ID ${item.product_id} tidak ditemukan`,
-          404
+          404,
         );
       }
 
       const productStock = Number(product.stock ?? 0);
       const productPrice = Number(product.price);
 
-      if (
-        !Number.isFinite(productPrice) ||
-        productPrice <= 0
-      ) {
-        throw createOrderError('Harga produk tidak valid', 400);
+      if (!Number.isFinite(productPrice) || productPrice <= 0) {
+        throw createOrderError("Harga produk tidak valid", 400);
       }
 
       if (productStock < item.quantity) {
-        throw createOrderError(
-          `Stok ${product.name} tidak mencukupi`,
-          409
-        );
+        throw createOrderError(`Stok ${product.name} tidak mencukupi`, 409);
       }
 
-      const subtotal = Number(
-        (productPrice * item.quantity).toFixed(2)
-      );
+      const subtotal = Number((productPrice * item.quantity).toFixed(2));
 
-      totalPrice = Number(
-        (totalPrice + subtotal).toFixed(2)
-      );
+      totalPrice = Number((totalPrice + subtotal).toFixed(2));
 
       orderDetails.push({
         product_id: product.id,
         name: product.name,
         quantity: item.quantity,
         price: productPrice,
-        subtotal
+        subtotal,
       });
     }
 
     // Simpan pesanan utama
-    const [orderResult] =
-      await connection.execute<ResultSetHeader>(
-        `INSERT INTO orders (user_id, total_price)
+    const [orderResult] = await connection.execute<ResultSetHeader>(
+      `INSERT INTO orders (user_id, total_price)
          VALUES (?, ?)`,
-        [userId, totalPrice]
-      );
+      [userId, totalPrice],
+    );
 
     const orderId = orderResult.insertId;
 
@@ -205,20 +192,14 @@ export const createOrder = async (
         `INSERT INTO order_items
          (order_id, product_id, quantity, price, subtotal)
          VALUES (?, ?, ?, ?, ?)`,
-        [
-          orderId,
-          item.product_id,
-          item.quantity,
-          item.price,
-          item.subtotal
-        ]
+        [orderId, item.product_id, item.quantity, item.price, item.subtotal],
       );
 
       await connection.execute(
         `UPDATE products
          SET stock = stock - ?
          WHERE id = ?`,
-        [item.quantity, item.product_id]
+        [item.quantity, item.product_id],
       );
     }
 
@@ -227,7 +208,7 @@ export const createOrder = async (
       `INSERT INTO payments
        (order_id, payment_method, amount)
        VALUES (?, ?, ?)`,
-      [orderId, paymentMethod, totalPrice]
+      [orderId, paymentMethod, totalPrice],
     );
 
     await connection.commit();
@@ -236,19 +217,16 @@ export const createOrder = async (
       order_id: orderId,
       user_id: userId,
       total_price: totalPrice,
-      status: 'pending',
+      status: "pending",
       payment_method: paymentMethod,
-      payment_status: 'unpaid',
-      items: orderDetails
+      payment_status: "unpaid",
+      items: orderDetails,
     };
   } catch (error) {
     try {
       await connection.rollback();
     } catch (rollbackError) {
-      console.error(
-        'Order transaction rollback error:',
-        rollbackError
-      );
+      console.error("Order transaction rollback error:", rollbackError);
     }
 
     throw error;
@@ -280,24 +258,21 @@ export const getOrdersByUserId = async (userId: number) => {
     LEFT JOIN order_items oi ON oi.order_id = o.id
     LEFT JOIN products pr ON pr.id = oi.product_id
     WHERE o.user_id = ?
-    ORDER BY o.order_date DESC`,
-    [userId]
+    ORDER BY o.order_date DESC, oi.id ASC`,
+    [userId],
   );
 
   return rows;
 };
 
 // Mengambil detail satu pesanan
-// userId diisi untuk membatasi akses customer.
-// Jika userId tidak diberikan, fungsi dapat digunakan admin.
-export const getOrderDetail = async (
-  orderId: number,
-  userId?: number
-) => {
+export const getOrderDetail = async (orderId: number, userId?: number) => {
   let query = `
     SELECT
       o.id AS order_id,
       o.user_id,
+      u.name AS customer_name,
+      u.email AS customer_email,
       o.order_date,
       o.total_price,
       o.status,
@@ -312,6 +287,7 @@ export const getOrderDetail = async (
       oi.price,
       oi.subtotal
     FROM orders o
+    LEFT JOIN users u ON u.id = o.user_id
     LEFT JOIN payments p ON p.order_id = o.id
     LEFT JOIN order_items oi ON oi.order_id = o.id
     LEFT JOIN products pr ON pr.id = oi.product_id
@@ -321,16 +297,13 @@ export const getOrderDetail = async (
   const params: number[] = [orderId];
 
   if (userId !== undefined) {
-    query += ' AND o.user_id = ?';
+    query += " AND o.user_id = ?";
     params.push(userId);
   }
 
-  query += ' ORDER BY oi.id ASC';
+  query += " ORDER BY oi.id ASC";
 
-  const [rows] = await db.execute<OrderDetailRow[]>(
-    query,
-    params
-  );
+  const [rows] = await db.execute<OrderDetailRow[]>(query, params);
 
   if (rows.length === 0) {
     return null;
@@ -341,14 +314,18 @@ export const getOrderDetail = async (
   return {
     order_id: firstRow.order_id,
     user_id: firstRow.user_id,
+    customer_name: firstRow.customer_name,
+    customer_email: firstRow.customer_email,
     order_date: firstRow.order_date,
     total_price: firstRow.total_price,
     status: firstRow.status,
+
     payment: {
       method: firstRow.payment_method,
       status: firstRow.payment_status,
-      amount: firstRow.payment_amount
+      amount: firstRow.payment_amount,
     },
+
     items: rows
       .filter((row) => row.order_item_id !== null)
       .map((row) => ({
@@ -358,50 +335,104 @@ export const getOrderDetail = async (
         product_image: row.product_image,
         quantity: row.quantity,
         price: row.price,
-        subtotal: row.subtotal
-      }))
+        subtotal: row.subtotal,
+      })),
   };
 };
 
-// Mengambil seluruh pesanan (admin)
+// Mengambil seluruh pesanan admin
+// Satu pesanan hanya muncul satu kali.
 export const getAllOrders = async () => {
-  const [rows] = await db.execute(
+  const [rows] = await db.execute<OrderListRow[]>(
     `SELECT
-      o.id AS order_id,
-      o.user_id,
-      u.name AS customer_name,
-      u.email AS customer_email,
-      o.order_date,
-      o.total_price,
-      o.status,
-      p.payment_method,
-      p.payment_status,
-      oi.id AS order_item_id,
-      oi.product_id,
-      pr.name AS product_name,
-      pr.image AS product_image,
-      oi.quantity,
-      oi.price,
-      oi.subtotal
-    FROM orders o
-    LEFT JOIN users u ON u.id = o.user_id
-    LEFT JOIN payments p ON p.order_id = o.id
-    LEFT JOIN order_items oi ON oi.order_id = o.id
-    LEFT JOIN products pr ON pr.id = oi.product_id
-    ORDER BY o.order_date DESC`
+        o.id AS order_id,
+        o.user_id,
+        u.name AS customer_name,
+        u.email AS customer_email,
+        o.order_date,
+        o.total_price,
+        o.status,
+        p.payment_method,
+        p.payment_status,
+        oi.id AS order_item_id,
+        oi.product_id,
+        pr.name AS product_name,
+        pr.image AS product_image,
+        oi.quantity,
+        oi.price,
+        oi.subtotal
+      FROM orders o
+      LEFT JOIN users u ON u.id = o.user_id
+      LEFT JOIN payments p ON p.order_id = o.id
+      LEFT JOIN order_items oi ON oi.order_id = o.id
+      LEFT JOIN products pr ON pr.id = oi.product_id
+      ORDER BY o.order_date DESC, oi.id ASC`,
   );
 
-  return rows;
+  const orderMap = new Map<
+    number,
+    {
+      order_id: number;
+      user_id: number;
+      customer_name: string | null;
+      customer_email: string | null;
+      order_date: Date | string;
+      total_price: number | string;
+      status: string;
+      payment_method: string | null;
+      payment_status: string | null;
+      items: {
+        order_item_id: number;
+        product_id: number | null;
+        product_name: string | null;
+        product_image: string | null;
+        quantity: number | null;
+        price: number | string | null;
+        subtotal: number | string | null;
+      }[];
+    }
+  >();
+
+  for (const row of rows) {
+    if (!orderMap.has(row.order_id)) {
+      orderMap.set(row.order_id, {
+        order_id: row.order_id,
+        user_id: row.user_id,
+        customer_name: row.customer_name,
+        customer_email: row.customer_email,
+        order_date: row.order_date,
+        total_price: row.total_price,
+        status: row.status,
+        payment_method: row.payment_method,
+        payment_status: row.payment_status,
+        items: [],
+      });
+    }
+
+    if (row.order_item_id !== null) {
+      orderMap.get(row.order_id)!.items.push({
+        order_item_id: row.order_item_id,
+        product_id: row.product_id,
+        product_name: row.product_name,
+        product_image: row.product_image,
+        quantity: row.quantity,
+        price: row.price,
+        subtotal: row.subtotal,
+      });
+    }
+  }
+
+  return Array.from(orderMap.values());
 };
 
 // Memperbarui status pesanan
 export const updateOrderStatus = async (
   orderId: number,
-  status: OrderStatus
+  status: OrderStatus,
 ): Promise<boolean> => {
   const [existingOrders] = await db.execute<RowDataPacket[]>(
     `SELECT id FROM orders WHERE id = ?`,
-    [orderId]
+    [orderId],
   );
 
   if (existingOrders.length === 0) {
@@ -412,7 +443,7 @@ export const updateOrderStatus = async (
     `UPDATE orders
      SET status = ?
      WHERE id = ?`,
-    [status, orderId]
+    [status, orderId],
   );
 
   return true;

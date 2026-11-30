@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -6,8 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api_service.dart';
 
 class AuthService {
-  static const FlutterSecureStorage _storage =
-      FlutterSecureStorage();
+  static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   // Register Customer
   static Future<dynamic> register({
@@ -15,14 +13,11 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await ApiService.post(
-      '/auth/register',
-      {
-        'name': name,
-        'email': email,
-        'password': password,
-      },
-    );
+    final response = await ApiService.post('/auth/register', {
+      'name': name,
+      'email': email,
+      'password': password,
+    });
 
     return response;
   }
@@ -32,13 +27,10 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await ApiService.post(
-      '/auth/login',
-      {
-        'email': email,
-        'password': password,
-      },
-    );
+    final response = await ApiService.post('/auth/login', {
+      'email': email,
+      'password': password,
+    });
 
     if (response is! Map<String, dynamic>) {
       throw Exception('Format respons login tidak valid');
@@ -61,15 +53,9 @@ class AuthService {
       throw Exception('Role pengguna tidak valid');
     }
 
-    await _storage.write(
-      key: 'auth_token',
-      value: token,
-    );
+    await _storage.write(key: 'auth_token', value: token);
 
-    await _storage.write(
-      key: 'auth_user',
-      value: jsonEncode(user),
-    );
+    await _storage.write(key: 'auth_user', value: jsonEncode(user));
 
     return response;
   }

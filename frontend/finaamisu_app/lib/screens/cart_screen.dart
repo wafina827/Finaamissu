@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'checkout_screen.dart';
 import '../providers/cart_provider.dart';
 
@@ -9,7 +11,10 @@ class CartScreen extends StatelessWidget {
   String _formatPrice(double price) {
     final formatted = price
         .toStringAsFixed(0)
-        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.');
+        .replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (match) => '.',
+        );
 
     return 'Rp $formatted';
   }
@@ -83,19 +88,18 @@ class CartScreen extends StatelessWidget {
                                 child: SizedBox(
                                   width: 85,
                                   height: 85,
-                                  child:
-                                      product.image != null &&
+                                  child: product.image != null &&
                                           product.image!.isNotEmpty
                                       ? Image.network(
                                           product.image!,
                                           fit: BoxFit.cover,
                                           errorBuilder:
                                               (context, error, stackTrace) {
-                                                return const Icon(
-                                                  Icons.cake_outlined,
-                                                  size: 40,
-                                                );
-                                              },
+                                            return const Icon(
+                                              Icons.cake_outlined,
+                                              size: 40,
+                                            );
+                                          },
                                         )
                                       : const Icon(
                                           Icons.cake_outlined,
@@ -106,7 +110,8 @@ class CartScreen extends StatelessWidget {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       product.name,
@@ -137,11 +142,13 @@ class CartScreen extends StatelessWidget {
                                           icon: const Icon(
                                             Icons.remove_circle_outline,
                                           ),
-                                          constraints: const BoxConstraints(),
+                                          constraints:
+                                              const BoxConstraints(),
                                           padding: EdgeInsets.zero,
                                         ),
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(
+                                          padding:
+                                              const EdgeInsets.symmetric(
                                             horizontal: 12,
                                           ),
                                           child: Text('${item.quantity}'),
@@ -149,18 +156,19 @@ class CartScreen extends StatelessWidget {
                                         IconButton(
                                           onPressed:
                                               item.quantity >= product.stock
-                                              ? null
-                                              : () {
-                                                  context
-                                                      .read<CartProvider>()
-                                                      .increaseQuantity(
-                                                        product.id,
-                                                      );
-                                                },
+                                                  ? null
+                                                  : () {
+                                                      context
+                                                          .read<CartProvider>()
+                                                          .increaseQuantity(
+                                                            product.id,
+                                                          );
+                                                    },
                                           icon: const Icon(
                                             Icons.add_circle_outline,
                                           ),
-                                          constraints: const BoxConstraints(),
+                                          constraints:
+                                              const BoxConstraints(),
                                           padding: EdgeInsets.zero,
                                         ),
                                       ],
@@ -170,9 +178,9 @@ class CartScreen extends StatelessWidget {
                               ),
                               IconButton(
                                 onPressed: () {
-                                  context.read<CartProvider>().removeItem(
-                                    product.id,
-                                  );
+                                  context
+                                      .read<CartProvider>()
+                                      .removeItem(product.id);
                                 },
                                 icon: const Icon(
                                   Icons.delete_outline,
@@ -187,6 +195,8 @@ class CartScreen extends StatelessWidget {
                     },
                   ),
                 ),
+
+                // Ringkasan keranjang dan tombol checkout
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: const BoxDecoration(
@@ -201,7 +211,8 @@ class CartScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
                               'Total Item',
@@ -212,7 +223,8 @@ class CartScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
                               'Total Harga',
@@ -233,45 +245,34 @@ class CartScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 20),
+
                         SizedBox(
-                          height: 50,
+                          height: 52,
                           child: ElevatedButton(
                             onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Fitur checkout akan dibuat berikutnya.',
-                                  ),
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const CheckoutScreen(),
                                 ),
                               );
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFD98291),
+                              backgroundColor:
+                                  const Color(0xFFD98291),
                               foregroundColor: Colors.white,
+                              elevation: 2,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius:
+                                    BorderRadius.circular(12),
                               ),
                             ),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const CheckoutScreen(),
-                                  ),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFD98291),
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: const Text(
-                                'CHECKOUT',
-                                style: TextStyle(fontWeight: FontWeight.bold),
+                            child: const Text(
+                              'CHECKOUT',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),

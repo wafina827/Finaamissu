@@ -1,4 +1,3 @@
-
 import 'auth_service.dart';
 import 'api_service.dart';
 
@@ -17,14 +16,10 @@ class CheckoutService {
       throw Exception('Keranjang masih kosong.');
     }
 
-    final response = await ApiService.post(
-      '/orders/checkout',
-      {
-        'items': items,
-        'payment_method': paymentMethod,
-      },
-      token: token,
-    );
+    final response = await ApiService.post('/orders/checkout', {
+      'items': items,
+      'payment_method': paymentMethod,
+    }, token: token);
 
     if (response is! Map<String, dynamic>) {
       throw Exception('Format respons checkout tidak valid.');

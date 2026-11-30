@@ -1,4 +1,3 @@
-
 class DashboardStats {
   final int totalProducts;
   final int totalOrders;
@@ -14,18 +13,10 @@ class DashboardStats {
 
   factory DashboardStats.fromJson(Map<String, dynamic> json) {
     return DashboardStats(
-      totalProducts: int.parse(
-        json['total_products'].toString(),
-      ),
-      totalOrders: int.parse(
-        json['total_orders'].toString(),
-      ),
-      totalCustomers: int.parse(
-        json['total_customers'].toString(),
-      ),
-      totalRevenue: double.parse(
-        json['total_revenue'].toString(),
-      ),
+      totalProducts: int.parse(json['total_products'].toString()),
+      totalOrders: int.parse(json['total_orders'].toString()),
+      totalCustomers: int.parse(json['total_customers'].toString()),
+      totalRevenue: double.parse(json['total_revenue'].toString()),
     );
   }
 }

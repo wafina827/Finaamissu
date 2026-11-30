@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'register_screen.dart';
-import 'product_catalog_screen.dart';
+import 'customer_main_screen.dart';
 import 'admin_dashboard_screen.dart';
 import '../services/auth_service.dart';
 
@@ -23,9 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
 
   Future<void> _login() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() {
       _isLoading = true;
@@ -48,8 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            response['message']?.toString() ??
-                'Login berhasil!',
+            response['message']?.toString() ?? 'Login berhasil!',
           ),
           backgroundColor: Colors.green,
         ),
@@ -60,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (role == 'admin') {
         destination = const AdminDashboardScreen();
       } else {
-        destination = const ProductCatalogScreen();
+        destination = const CustomerMainScreen();
       }
 
       Navigator.pushAndRemoveUntil(
@@ -131,10 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text(
                     'Sweet moments, made with love.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.brown,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.brown),
                   ),
                   const SizedBox(height: 40),
                   const Text(
@@ -148,9 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 8),
                   const Text(
                     'Login to your Finaamisu account.',
-                    style: TextStyle(
-                      color: Colors.brown,
-                    ),
+                    style: TextStyle(color: Colors.brown),
                   ),
                   const SizedBox(height: 28),
                   TextFormField(
@@ -250,8 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>
-                                  const RegisterScreen(),
+                              builder: (context) => const RegisterScreen(),
                             ),
                           );
                         },

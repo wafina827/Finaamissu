@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,10 +16,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _isLoading = false;
 
   String _formatPrice(double price) {
-    final formatted = price.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    );
+    final formatted = price
+        .toStringAsFixed(0)
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.');
 
     return 'Rp $formatted';
   }
@@ -29,11 +27,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = context.read<CartProvider>();
 
     if (cart.items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Keranjang masih kosong.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Keranjang masih kosong.')));
       return;
     }
 
@@ -41,10 +37,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     try {
       final items = cart.items.values.map((item) {
-        return {
-          'product_id': item.product.id,
-          'quantity': item.quantity,
-        };
+        return {'product_id': item.product.id, 'quantity': item.quantity};
       }).toList();
 
       final response = await CheckoutService.checkout(
@@ -59,8 +52,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            response['message']?.toString() ??
-                'Pesanan berhasil dibuat!',
+            response['message']?.toString() ?? 'Pesanan berhasil dibuat!',
           ),
           backgroundColor: Colors.green,
         ),
@@ -71,10 +63,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString()),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(error.toString()), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) {
@@ -101,9 +90,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ),
       body: items.isEmpty
-          ? const Center(
-              child: Text('Tidak ada pesanan untuk checkout.'),
-            )
+          ? const Center(child: Text('Tidak ada pesanan untuk checkout.'))
           : Column(
               children: [
                 Expanded(
@@ -259,9 +246,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               )
                             : const Text(
                                 'CONFIRM ORDER',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                       ),
                     ),
