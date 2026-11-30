@@ -1,8 +1,11 @@
+
 import { Router } from 'express';
 
 import {
   getProducts,
   getProduct,
+  getBestSellers,
+  getNewArrivals,
   addProduct,
   editProduct,
   removeProduct
@@ -21,6 +24,12 @@ const router = Router();
 
 // Mengambil semua produk
 router.get('/', getProducts);
+
+// Mengambil 3 produk Best Seller
+router.get('/best-sellers', getBestSellers);
+
+// Mengambil 3 produk terbaru
+router.get('/new-arrivals', getNewArrivals);
 
 // Mengambil produk berdasarkan ID
 router.get('/:id', getProduct);
