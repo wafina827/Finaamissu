@@ -6,6 +6,7 @@ import 'providers/cart_provider.dart';
 import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/product_catalog_screen.dart';
+import 'screens/admin_dashboard_screen.dart';
 
 void main() {
   runApp(
@@ -40,8 +41,8 @@ class AuthCheckScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
-      future: AuthService.isLoggedIn(),
+    return FutureBuilder<String?>(
+      future: AuthService.getUserRole(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -57,15 +58,18 @@ class AuthCheckScreen extends StatelessWidget {
         if (snapshot.hasError) {
           return const Scaffold(
             body: Center(
-              child: Text(
-                'Gagal memeriksa sesi login.',
-                style: TextStyle(fontSize: 16),
-              ),
+              child: Text('Gagal memeriksa sesi login.'),
             ),
           );
         }
 
-        if (snapshot.data == true) {
+        final role = snapshot.data;
+
+        if (role == 'admin') {
+          return const AdminDashboardScreen();
+        }
+
+        if (role == 'customer') {
           return const ProductCatalogScreen();
         }
 

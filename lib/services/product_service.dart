@@ -1,25 +1,107 @@
 
+import 'dart:io';
+
 import '../models/product_model.dart';
 import 'api_service.dart';
+import 'auth_service.dart';
 
 class ProductService {
+  // Mengambil semua produk
   static Future<List<Product>> getProducts() async {
     final response = await ApiService.get('/products');
 
     dynamic productData = response;
 
     if (response is Map<String, dynamic>) {
-      productData = response['products'] ?? response['data'];
+      productData = response['data'];
     }
 
     if (productData is! List) {
-      throw Exception('Format data produk dari server tidak valid');
+      throw Exception(
+        'Format data produk dari server tidak valid.',
+      );
     }
 
     return productData
-        .map((item) => Product.fromJson(
-              Map<String, dynamic>.from(item),
-            ))
+        .map(
+          (item) => Product.fromJson(
+            Map<String, dynamic>.from(item),
+          ),
+        )
         .toList();
+  }
+
+  // Menambahkan produk
+  static Future<void> createProduct({
+    required int categoryId,
+    required String name,
+    required String description,
+    required double price,
+    required int stock,
+    File? image,
+  }) async {
+    final token = await _getAdminToken();
+
+    await ApiService.postMultipart(
+      '/products',
+      {
+        'category_id': categoryId.toString(),
+        'name': name,
+        'description': description,
+        'price': price.toString(),
+        'stock': stock.toString(),
+      },
+      token: token,
+      image: image,
+    );
+  }
+
+  // Memperbarui produk
+  static Future<void> updateProduct({
+    required int id,
+    required int categoryId,
+    required String name,
+    required String description,
+    required double price,
+    required int stock,
+    File? image,
+  }) async {
+    final token = await _getAdminToken();
+
+    await ApiService.putMultipart(
+      '/products/$id',
+      {
+        'category_id': categoryId.toString(),
+        'name': name,
+        'description': description,
+        'price': price.toString(),
+        'stock': stock.toString(),
+      },
+      token: token,
+      image: image,
+    );
+  }
+
+  // Menghapus produk
+  static Future<void> deleteProduct(int id) async {
+    final token = await _getAdminToken();
+
+    await ApiService.delete(
+      '/products/$id',
+      token: token,
+    );
+  }
+
+  // Mengambil token admin
+  static Future<String> _getAdminToken() async {
+    final token = await AuthService.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception(
+        'Sesi admin tidak ditemukan. Silakan login kembali.',
+      );
+    }
+
+    return token;
   }
 }

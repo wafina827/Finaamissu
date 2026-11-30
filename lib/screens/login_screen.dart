@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'register_screen.dart';
 import 'product_catalog_screen.dart';
+import 'admin_dashboard_screen.dart';
 import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -38,6 +39,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
+      final role = response['user']?['role']?.toString();
+
+      if (role != 'admin' && role != 'customer') {
+        throw Exception('Role pengguna tidak valid.');
+      }
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -48,11 +55,20 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
 
-      Navigator.pushReplacement(
+      final Widget destination;
+
+      if (role == 'admin') {
+        destination = const AdminDashboardScreen();
+      } else {
+        destination = const ProductCatalogScreen();
+      }
+
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => const ProductCatalogScreen(),
+          builder: (context) => destination,
         ),
+        (route) => false,
       );
     } catch (error) {
       if (!mounted) return;
@@ -101,9 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     size: 85,
                     color: primaryColor,
                   ),
-
                   const SizedBox(height: 16),
-
                   const Text(
                     'Finaamisu',
                     textAlign: TextAlign.center,
@@ -113,9 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: darkColor,
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   const Text(
                     'Sweet moments, made with love.',
                     textAlign: TextAlign.center,
@@ -124,9 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Colors.brown,
                     ),
                   ),
-
                   const SizedBox(height: 40),
-
                   const Text(
                     'Welcome Back!',
                     style: TextStyle(
@@ -135,18 +145,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: darkColor,
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   const Text(
                     'Login to your Finaamisu account.',
                     style: TextStyle(
                       color: Colors.brown,
                     ),
                   ),
-
                   const SizedBox(height: 28),
-
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -173,9 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                   ),
-
                   const SizedBox(height: 18),
-
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
@@ -208,9 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                   ),
-
                   const SizedBox(height: 28),
-
                   SizedBox(
                     height: 52,
                     child: ElevatedButton(
@@ -235,9 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                     ),
                   ),
-
                   const SizedBox(height: 24),
-
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
