@@ -1,3 +1,4 @@
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,13 +23,20 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
   bool _isLoading = true;
   String? _errorMessage;
 
+  static const Color background = Color(0xFFFAF9F6);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color primary = Color(0xFF55483F);
+  static const Color secondary = Color(0xFF8A796B);
+  static const Color accent = Color(0xFFB69A7D);
+  static const Color softAccent = Color(0xFFF0E9E1);
+  static const Color border = Color(0xFFECE7E0);
+
   @override
   void initState() {
     super.initState();
     _loadData();
   }
 
-  // Memuat produk dan kategori
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
@@ -58,7 +66,6 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
     }
   }
 
-  // Membuka form tambah atau edit
   Future<void> _openProductForm({Product? product}) async {
     if (_categories.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -74,7 +81,10 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return _ProductFormDialog(categories: _categories, product: product);
+        return _ProductFormDialog(
+          categories: _categories,
+          product: product,
+        );
       },
     );
 
@@ -90,28 +100,44 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
                 ? 'Produk berhasil ditambahkan.'
                 : 'Produk berhasil diperbarui.',
           ),
+          backgroundColor: primary,
         ),
       );
     }
   }
 
-  // Menghapus produk
   Future<void> _deleteProduct(Product product) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Hapus Produk'),
-          content: Text('Apakah kamu yakin ingin menghapus "${product.name}"?'),
+          backgroundColor: surface,
+          title: const Text(
+            'Hapus Produk',
+            style: TextStyle(
+              color: primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            'Apakah kamu yakin ingin menghapus "${product.name}"?',
+            style: const TextStyle(color: secondary),
+          ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: const Text('Batal'),
+              child: const Text(
+                'Batal',
+                style: TextStyle(color: secondary),
+              ),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFB65E58),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
@@ -133,19 +159,24 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Produk berhasil dihapus.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Produk berhasil dihapus.'),
+          backgroundColor: primary,
+        ),
+      );
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Gagal menghapus produk: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menghapus produk: $error'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
     }
   }
 
-  // Format harga Rupiah
   String _formatPrice(double price) {
     final value = price.toStringAsFixed(0);
     final formatted = value.replaceAllMapped(
@@ -159,20 +190,39 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: background,
       appBar: AppBar(
-        title: const Text('Manajemen Produk'),
+        title: const Text(
+          'Manajemen Produk',
+          style: TextStyle(
+            color: primary,
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: background,
+        foregroundColor: primary,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         actions: [
           IconButton(
             onPressed: _loadData,
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat ulang',
           ),
+          const SizedBox(width: 5),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openProductForm(),
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+        elevation: 2,
         icon: const Icon(Icons.add),
-        label: const Text('Tambah Produk'),
+        label: const Text(
+          'Tambah Produk',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
       body: _buildBody(),
     );
@@ -180,7 +230,9 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: accent),
+      );
     }
 
     if (_errorMessage != null) {
@@ -190,12 +242,34 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.red),
-              const SizedBox(height: 12),
-              Text(_errorMessage!, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(
+              const Icon(
+                Icons.error_outline,
+                size: 52,
+                color: secondary,
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Gagal Memuat Produk',
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: secondary),
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(
                 onPressed: _loadData,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                ),
                 child: const Text('Coba Lagi'),
               ),
             ],
@@ -207,12 +281,36 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
     if (_products.isEmpty) {
       return RefreshIndicator(
         onRefresh: _loadData,
+        color: accent,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           children: const [
-            SizedBox(height: 180),
-            Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
+            SizedBox(height: 170),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 65,
+              color: accent,
+            ),
             SizedBox(height: 16),
-            Center(child: Text('Belum ada produk.')),
+            Center(
+              child: Text(
+                'Belum ada produk.',
+                style: TextStyle(
+                  color: secondary,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            SizedBox(height: 8),
+            Center(
+              child: Text(
+                'Tambahkan produk pertama toko Finaamisu.',
+                style: TextStyle(
+                  color: secondary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
           ],
         ),
       );
@@ -224,81 +322,133 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
 
     return RefreshIndicator(
       onRefresh: _loadData,
+      color: accent,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         itemCount: _products.length,
         itemBuilder: (context, index) {
           final product = _products[index];
 
           final categoryName =
-              categoryNames[product.categoryId] ?? 'Kategori tidak diketahui';
+              categoryNames[product.categoryId] ??
+              'Kategori tidak diketahui';
 
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
+          return Container(
+            margin: const EdgeInsets.only(bottom: 13),
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: border),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(11),
                     child: SizedBox(
-                      width: 85,
-                      height: 85,
-                      child: product.image != null && product.image!.isNotEmpty
+                      width: 92,
+                      height: 100,
+                      child: product.image != null &&
+                              product.image!.isNotEmpty
                           ? Image.network(
                               product.image!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) {
-                                return const ColoredBox(
-                                  color: Colors.black12,
-                                  child: Icon(Icons.broken_image, size: 32),
+                                return Container(
+                                  color: softAccent,
+                                  child: const Icon(
+                                    Icons.broken_image_outlined,
+                                    size: 30,
+                                    color: secondary,
+                                  ),
                                 );
                               },
                             )
-                          : const ColoredBox(
-                              color: Colors.black12,
-                              child: Icon(Icons.image_outlined, size: 32),
+                          : Container(
+                              color: softAccent,
+                              child: const Icon(
+                                Icons.image_outlined,
+                                size: 32,
+                                color: secondary,
+                              ),
                             ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+
+                  const SizedBox(width: 13),
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           product.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
+                            color: primary,
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                            fontSize: 14,
                           ),
                         ),
-                        const SizedBox(height: 4),
+
+                        const SizedBox(height: 5),
+
                         Text(
                           categoryName,
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 12,
+                          style: const TextStyle(
+                            color: secondary,
+                            fontSize: 11,
                           ),
                         ),
-                        const SizedBox(height: 4),
+
+                        const SizedBox(height: 8),
+
                         Text(
                           _formatPrice(product.price),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
-                        Text(
-                          'Stok: ${product.stock}',
-                          style: TextStyle(
+
+                        const SizedBox(height: 6),
+
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
                             color: product.stock > 0
-                                ? Colors.green
-                                : Colors.red,
-                            fontSize: 12,
+                                ? const Color(0xFFEAF1E8)
+                                : const Color(0xFFF8E9E7),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Stok: ${product.stock}',
+                            style: TextStyle(
+                              color: product.stock > 0
+                                  ? const Color(0xFF64815F)
+                                  : const Color(0xFFB65E58),
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
+
                   PopupMenuButton<String>(
+                    icon: const Icon(
+                      Icons.more_vert,
+                      color: secondary,
+                    ),
+                    color: surface,
                     onSelected: (value) {
                       if (value == 'edit') {
                         _openProductForm(product: product);
@@ -311,8 +461,12 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
                         value: 'edit',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined),
-                            SizedBox(width: 8),
+                            Icon(
+                              Icons.edit_outlined,
+                              color: primary,
+                              size: 20,
+                            ),
+                            SizedBox(width: 10),
                             Text('Edit'),
                           ],
                         ),
@@ -321,8 +475,12 @@ class _AdminProductScreenState extends State<AdminProductScreen> {
                         value: 'delete',
                         child: Row(
                           children: [
-                            Icon(Icons.delete_outline, color: Colors.red),
-                            SizedBox(width: 8),
+                            Icon(
+                              Icons.delete_outline,
+                              color: Color(0xFFB65E58),
+                              size: 20,
+                            ),
+                            SizedBox(width: 10),
                             Text('Hapus'),
                           ],
                         ),
@@ -344,7 +502,10 @@ class _ProductFormDialog extends StatefulWidget {
   final List<Category> categories;
   final Product? product;
 
-  const _ProductFormDialog({required this.categories, this.product});
+  const _ProductFormDialog({
+    required this.categories,
+    this.product,
+  });
 
   @override
   State<_ProductFormDialog> createState() => _ProductFormDialogState();
@@ -357,6 +518,14 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   late final TextEditingController _descriptionController;
   late final TextEditingController _priceController;
   late final TextEditingController _stockController;
+
+  static const Color background = Color(0xFFFAF9F6);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color primary = Color(0xFF55483F);
+  static const Color secondary = Color(0xFF8A796B);
+  static const Color accent = Color(0xFFB69A7D);
+  static const Color softAccent = Color(0xFFF0E9E1);
+  static const Color border = Color(0xFFECE7E0);
 
   int? _selectedCategoryId;
   File? _selectedImage;
@@ -372,7 +541,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
     final product = widget.product;
 
-    _nameController = TextEditingController(text: product?.name ?? '');
+    _nameController = TextEditingController(
+      text: product?.name ?? '',
+    );
 
     _descriptionController = TextEditingController(
       text: product?.description ?? '',
@@ -405,7 +576,6 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     super.dispose();
   }
 
-  // Memilih gambar dari galeri
   Future<void> _pickImage() async {
     try {
       final picker = ImagePicker();
@@ -429,7 +599,6 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     }
   }
 
-  // Menyimpan produk
   Future<void> _saveProduct() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -485,12 +654,50 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     }
   }
 
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: secondary),
+      filled: true,
+      fillColor: background,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: const BorderSide(color: border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: const BorderSide(color: border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: const BorderSide(color: accent, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: const BorderSide(color: Colors.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(11),
+        borderSide: const BorderSide(color: Colors.red, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
 
     return AlertDialog(
-      title: Text(_isEditing ? 'Edit Produk' : 'Tambah Produk'),
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      title: Text(
+        _isEditing ? 'Edit Produk' : 'Tambah Produk',
+        style: const TextStyle(
+          color: primary,
+          fontWeight: FontWeight.bold,
+          fontSize: 18,
+        ),
+      ),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -500,21 +707,24 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Gambar produk
                 Center(
                   child: Column(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(13),
                         child: SizedBox(
-                          width: 140,
-                          height: 140,
+                          width: 145,
+                          height: 145,
                           child: _buildImagePreview(product),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       OutlinedButton.icon(
                         onPressed: _isSaving ? null : _pickImage,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: primary,
+                          side: const BorderSide(color: border),
+                        ),
                         icon: const Icon(Icons.image_outlined),
                         label: const Text('Pilih Gambar'),
                       ),
@@ -522,19 +732,19 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
 
-                // Kategori
                 DropdownButtonFormField<int>(
                   initialValue: _selectedCategoryId,
-                  decoration: const InputDecoration(
-                    labelText: 'Kategori',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: _inputDecoration('Kategori'),
+                  dropdownColor: surface,
                   items: widget.categories.map((category) {
                     return DropdownMenuItem<int>(
                       value: category.id,
-                      child: Text(category.name),
+                      child: Text(
+                        category.name,
+                        style: const TextStyle(color: primary),
+                      ),
                     );
                   }).toList(),
                   onChanged: _isSaving
@@ -552,16 +762,13 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   },
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
 
-                // Nama
                 TextFormField(
                   controller: _nameController,
                   maxLength: 150,
-                  decoration: const InputDecoration(
-                    labelText: 'Nama Produk',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: _inputDecoration('Nama Produk'),
+                  style: const TextStyle(color: primary),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Nama produk wajib diisi.';
@@ -572,30 +779,26 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
                 const SizedBox(height: 8),
 
-                // Deskripsi
                 TextFormField(
                   controller: _descriptionController,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Deskripsi',
-                    border: OutlineInputBorder(),
+                  decoration: _inputDecoration('Deskripsi').copyWith(
                     alignLabelWithHint: true,
                   ),
+                  style: const TextStyle(color: primary),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
 
-                // Harga
                 TextFormField(
                   controller: _priceController,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Harga',
+                  decoration: _inputDecoration('Harga').copyWith(
                     prefixText: 'Rp ',
-                    border: OutlineInputBorder(),
                   ),
+                  style: const TextStyle(color: primary),
                   validator: (value) {
                     final price = double.tryParse(value?.trim() ?? '');
 
@@ -607,21 +810,18 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   },
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
 
-                // Stok
                 TextFormField(
                   controller: _stockController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Stok',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: _inputDecoration('Stok'),
+                  style: const TextStyle(color: primary),
                   validator: (value) {
                     final stock = int.tryParse(value?.trim() ?? '');
 
                     if (stock == null || stock < 0) {
-                      return 'Masukkan stok berupa angka minimal 0.';
+                      return 'Masukkan stok minimal 0.';
                     }
 
                     return null;
@@ -632,7 +832,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   const SizedBox(height: 12),
                   Text(
                     _errorMessage!,
-                    style: const TextStyle(color: Colors.red),
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ],
@@ -642,16 +845,28 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Batal'),
+          onPressed: _isSaving
+              ? null
+              : () => Navigator.of(context).pop(false),
+          child: const Text(
+            'Batal',
+            style: TextStyle(color: secondary),
+          ),
         ),
         FilledButton(
           onPressed: _isSaving ? null : _saveProduct,
+          style: FilledButton.styleFrom(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+          ),
           child: _isSaving
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
                 )
               : Text(_isEditing ? 'Simpan' : 'Tambah'),
         ),
@@ -661,7 +876,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
   Widget _buildImagePreview(Product? product) {
     if (_selectedImage != null) {
-      return Image.file(_selectedImage!, fit: BoxFit.cover);
+      return Image.file(
+        _selectedImage!,
+        fit: BoxFit.cover,
+      );
     }
 
     if (product?.image != null && product!.image!.isNotEmpty) {
@@ -669,17 +887,25 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
         product.image!,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) {
-          return const ColoredBox(
-            color: Colors.black12,
-            child: Icon(Icons.broken_image, size: 40),
+          return Container(
+            color: softAccent,
+            child: const Icon(
+              Icons.broken_image_outlined,
+              size: 40,
+              color: secondary,
+            ),
           );
         },
       );
     }
 
-    return const ColoredBox(
-      color: Colors.black12,
-      child: Icon(Icons.add_photo_alternate_outlined, size: 48),
+    return Container(
+      color: softAccent,
+      child: const Icon(
+        Icons.add_photo_alternate_outlined,
+        size: 48,
+        color: secondary,
+      ),
     );
   }
 }

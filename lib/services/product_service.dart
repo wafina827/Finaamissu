@@ -1,3 +1,4 @@
+
 import 'dart:io';
 
 import '../models/product_model.dart';
@@ -9,6 +10,25 @@ class ProductService {
   static Future<List<Product>> getProducts() async {
     final response = await ApiService.get('/products');
 
+    return _parseProducts(response);
+  }
+
+  // Mengambil 3 produk Best Seller
+  static Future<List<Product>> getBestSellers() async {
+    final response = await ApiService.get('/products/best-sellers');
+
+    return _parseProducts(response);
+  }
+
+  // Mengambil 3 produk terbaru
+  static Future<List<Product>> getNewArrivals() async {
+    final response = await ApiService.get('/products/new-arrivals');
+
+    return _parseProducts(response);
+  }
+
+  // Mengubah respons API menjadi daftar produk
+  static List<Product> _parseProducts(dynamic response) {
     dynamic productData = response;
 
     if (response is Map<String, dynamic>) {
