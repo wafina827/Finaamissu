@@ -1,3 +1,4 @@
+
 class Product {
   final int id;
   final int categoryId;
@@ -6,6 +7,7 @@ class Product {
   final double price;
   final int stock;
   final String? image;
+  final int? totalSold;
 
   const Product({
     required this.id,
@@ -15,6 +17,7 @@ class Product {
     required this.price,
     required this.stock,
     this.image,
+    this.totalSold,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -26,6 +29,9 @@ class Product {
       price: double.parse(json['price'].toString()),
       stock: int.tryParse(json['stock']?.toString() ?? '0') ?? 0,
       image: json['image']?.toString(),
+      totalSold: json['total_sold'] == null
+          ? null
+          : int.tryParse(json['total_sold'].toString()),
     );
   }
 }

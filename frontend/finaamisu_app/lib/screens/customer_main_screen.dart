@@ -10,19 +10,31 @@ class CustomerMainScreen extends StatefulWidget {
   const CustomerMainScreen({super.key});
 
   @override
-  State<CustomerMainScreen> createState() =>
-      _CustomerMainScreenState();
+  State<CustomerMainScreen> createState() => _CustomerMainScreenState();
 }
 
 class _CustomerMainScreenState extends State<CustomerMainScreen> {
   int _selectedIndex = 0;
+  int? _selectedCategoryId;
 
-  final List<Widget> _pages = const [
-    CustomerHomeScreen(),
-    ProductCatalogScreen(),
-    OrderHistoryScreen(),
-    CustomerAccountScreen(),
-  ];
+  static const Color _background = Color(0xFFFAF9F6);
+  static const Color _surface = Color(0xFFFFFFFF);
+  static const Color _primary = Color(0xFF55483F);
+  static const Color _secondary = Color(0xFF8A796B);
+  static const Color _softAccent = Color(0xFFF0E9E1);
+
+  void _openCategory(int categoryId) {
+    setState(() {
+      _selectedCategoryId = categoryId;
+      _selectedIndex = 1;
+    });
+  }
+
+  void _clearCategory() {
+    setState(() {
+      _selectedCategoryId = null;
+    });
+  }
 
   final List<IconData> _icons = const [
     Icons.home_outlined,
@@ -40,14 +52,22 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFF8F0),
+    final pages = [
+      CustomerHomeScreen(onCategorySelected: _openCategory),
+      ProductCatalogScreen(
+        selectedCategoryId: _selectedCategoryId,
+        onClearCategory: _clearCategory,
+      ),
+      const OrderHistoryScreen(),
+      const CustomerAccountScreen(),
+    ];
 
+    return Scaffold(
+      backgroundColor: _background,
       body: IndexedStack(
         index: _selectedIndex,
-        children: _pages,
+        children: pages,
       ),
-
       bottomNavigationBar: SafeArea(
         child: Container(
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -56,11 +76,14 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
             vertical: 8,
           ),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _surface,
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(0xFFECE7E0),
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.brown.withValues(alpha: 0.08),
+                color: _primary.withValues(alpha: 0.08),
                 blurRadius: 15,
                 offset: const Offset(0, 4),
               ),
@@ -80,12 +103,10 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 9,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
                     decoration: BoxDecoration(
                       color: selected
-                          ? const Color(0xFFFFE8EC)
+                          ? _softAccent
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
@@ -94,9 +115,7 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
                       children: [
                         Icon(
                           _icons[index],
-                          color: selected
-                              ? const Color(0xFFD98291)
-                              : Colors.grey,
+                          color: selected ? _primary : _secondary,
                           size: 23,
                         ),
                         const SizedBox(height: 4),
@@ -107,9 +126,7 @@ class _CustomerMainScreenState extends State<CustomerMainScreen> {
                             fontWeight: selected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
-                            color: selected
-                                ? const Color(0xFFD98291)
-                                : Colors.grey,
+                            color: selected ? _primary : _secondary,
                           ),
                         ),
                       ],

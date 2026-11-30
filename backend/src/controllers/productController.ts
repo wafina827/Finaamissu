@@ -1,9 +1,12 @@
+
 import type { Request, Response, NextFunction } from "express";
 import type { ResultSetHeader } from "mysql2/promise";
 
 import {
   getAllProducts,
   getProductById,
+  getBestSellingProducts,
+  getNewProducts,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -57,6 +60,42 @@ export const getProducts = async (
   }
 };
 
+// Mengambil 3 produk Best Seller
+export const getBestSellers = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const products = await getBestSellingProducts();
+
+    return res.status(200).json({
+      message: "Berhasil mengambil produk Best Seller",
+      data: products,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Mengambil 3 produk terbaru
+export const getNewArrivals = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const products = await getNewProducts();
+
+    return res.status(200).json({
+      message: "Berhasil mengambil produk terbaru",
+      data: products,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 // Mengambil produk berdasarkan ID
 export const getProduct = async (
   req: Request,
@@ -102,7 +141,6 @@ export const addProduct = async (
     const productPrice = parseNumber(price);
     const productStock = stock === undefined ? 0 : parseNumber(stock);
 
-    // Validasi kategori
     if (
       categoryId === null ||
       !Number.isInteger(categoryId) ||
@@ -113,14 +151,12 @@ export const addProduct = async (
       });
     }
 
-    // Validasi nama
     if (typeof name !== "string" || !name.trim() || name.trim().length > 150) {
       return res.status(400).json({
         message: "Nama produk wajib diisi dan maksimal 150 karakter",
       });
     }
 
-    // Validasi deskripsi
     const productDescription = parseDescription(description);
 
     if (productDescription === undefined) {
@@ -129,14 +165,12 @@ export const addProduct = async (
       });
     }
 
-    // Validasi harga
     if (productPrice === null || productPrice <= 0) {
       return res.status(400).json({
         message: "Harga produk harus lebih besar dari 0",
       });
     }
 
-    // Validasi stok
     if (
       productStock === null ||
       !Number.isInteger(productStock) ||
@@ -147,12 +181,10 @@ export const addProduct = async (
       });
     }
 
-    // Upload gambar jika tersedia
     let imageUrl: string | null = null;
 
     if (req.file) {
       const uploadedImage = await uploadToCloudinary(req.file.buffer);
-
       imageUrl = uploadedImage.secure_url;
     }
 
@@ -190,9 +222,6 @@ export const editProduct = async (
       });
     }
 
-    const { category_id, name, description, price, stock } = req.body ?? {};
-
-    // Memeriksa produk
     const existingProducts = await getProductById(id);
 
     if (!Array.isArray(existingProducts) || existingProducts.length === 0) {
@@ -205,7 +234,8 @@ export const editProduct = async (
       image: string | null;
     };
 
-    // Validasi kategori
+    const { category_id, name, description, price, stock } = req.body ?? {};
+
     const categoryId = parseNumber(category_id);
 
     if (
@@ -218,14 +248,12 @@ export const editProduct = async (
       });
     }
 
-    // Validasi nama
     if (typeof name !== "string" || !name.trim() || name.trim().length > 150) {
       return res.status(400).json({
         message: "Nama produk wajib diisi dan maksimal 150 karakter",
       });
     }
 
-    // Validasi deskripsi
     const productDescription = parseDescription(description);
 
     if (productDescription === undefined) {
@@ -234,7 +262,6 @@ export const editProduct = async (
       });
     }
 
-    // Validasi harga
     const productPrice = parseNumber(price);
 
     if (productPrice === null || productPrice <= 0) {
@@ -243,7 +270,6 @@ export const editProduct = async (
       });
     }
 
-    // Validasi stok
     const productStock = parseNumber(stock);
 
     if (
@@ -256,12 +282,10 @@ export const editProduct = async (
       });
     }
 
-    // Pertahankan gambar lama jika tidak ada gambar baru
     let imageUrl: string | null = existingProduct.image;
 
     if (req.file) {
       const uploadedImage = await uploadToCloudinary(req.file.buffer);
-
       imageUrl = uploadedImage.secure_url;
     }
 

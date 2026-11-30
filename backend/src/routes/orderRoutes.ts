@@ -6,7 +6,8 @@ import {
   getMyOrders,
   getOrderDetailById,
   getOrders,
-  editOrderStatus
+  editOrderStatus,
+  editPaymentStatus
 } from '../controllers/orderController.js';
 
 import {
@@ -16,7 +17,6 @@ import {
 
 const router = Router();
 
-// Customer
 router.post(
   '/checkout',
   authenticateToken,
@@ -31,19 +31,24 @@ router.get(
   getMyOrders
 );
 
-// Detail pesanan untuk customer dan admin
 router.get(
   '/:id',
   authenticateToken,
   getOrderDetailById
 );
 
-// Admin
 router.put(
   '/:id/status',
   authenticateToken,
   authorizeRole('admin'),
   editOrderStatus
+);
+
+router.put(
+  '/:id/payment-status',
+  authenticateToken,
+  authorizeRole('admin'),
+  editPaymentStatus
 );
 
 router.get(

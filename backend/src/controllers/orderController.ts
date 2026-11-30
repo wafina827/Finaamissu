@@ -11,12 +11,14 @@ import {
   getOrdersByUserId,
   getAllOrders,
   getOrderDetail,
-  updateOrderStatus
+  updateOrderStatus,
+  updatePaymentStatus
 } from '../models/orderModel.js';
 
 import type {
   PaymentMethod,
-  OrderStatus
+  OrderStatus,
+  PaymentStatus
 } from '../models/orderModel.js';
 
 // Membuat pesanan baru (Checkout)
@@ -227,6 +229,59 @@ export const editOrderStatus = async (
       data: {
         order_id: orderId,
         status
+      }
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Memperbarui status pembayaran (admin)
+export const editPaymentStatus = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const orderId = Number(req.params.id);
+    const { payment_status } = req.body ?? {};
+
+    const allowedStatuses: PaymentStatus[] = [
+      'paid',
+      'failed'
+    ];
+
+    if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+      return res.status(400).json({
+        message: 'ID pesanan tidak valid'
+      });
+    }
+
+    if (
+      typeof payment_status !== 'string' ||
+      !allowedStatuses.includes(payment_status as PaymentStatus)
+    ) {
+      return res.status(400).json({
+        message: 'Status pembayaran tidak valid'
+      });
+    }
+
+    const updated = await updatePaymentStatus(
+      orderId,
+      payment_status as PaymentStatus
+    );
+
+    if (!updated) {
+      return res.status(404).json({
+        message: 'Data pembayaran tidak ditemukan'
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Status pembayaran berhasil diperbarui',
+      data: {
+        order_id: orderId,
+        payment_status
       }
     });
   } catch (error) {
