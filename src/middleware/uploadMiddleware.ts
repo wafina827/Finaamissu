@@ -17,36 +17,20 @@ const createValidationError = (message: string) => {
   };
 
   error.statusCode = 400;
-
   return error;
 };
 
 // Penyimpanan sementara di memori
 const storage = multer.memoryStorage();
 
-// Validasi MIME type awal
-const fileFilter: multer.Options['fileFilter'] = (
-  req,
-  file,
-  callback
-) => {
-  if (allowedTypes.includes(file.mimetype)) {
-    callback(null, true);
-  } else {
-    callback(
-      createValidationError(
-        'Format gambar harus JPG, PNG, atau WEBP'
-      )
-    );
-  }
-};
-
 // Konfigurasi Multer
+// MIME dari perangkat klien tidak dijadikan patokan.
+// Validasi format dilakukan berdasarkan isi file.
 const upload = multer({
   storage,
-  fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024
+    fileSize: 5 * 1024 * 1024,
+    files: 1
   }
 });
 
@@ -67,7 +51,7 @@ export const uploadProductImage: RequestHandler = (
         return next();
       }
 
-      // Memeriksa signature file
+      // Periksa signature asli file
       const detectedType = await fileTypeFromBuffer(
         req.file.buffer
       );
@@ -79,15 +63,6 @@ export const uploadProductImage: RequestHandler = (
         return next(
           createValidationError(
             'Isi file bukan gambar JPG, PNG, atau WEBP yang valid'
-          )
-        );
-      }
-
-      // Memastikan MIME type sesuai dengan isi gambar
-      if (detectedType.mime !== req.file.mimetype) {
-        return next(
-          createValidationError(
-            'Tipe file tidak sesuai dengan isi gambar'
           )
         );
       }

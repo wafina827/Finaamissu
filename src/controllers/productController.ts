@@ -1,26 +1,23 @@
-
-import type { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from "express";
+import type { ResultSetHeader } from "mysql2/promise";
 
 import {
   getAllProducts,
   getProductById,
   createProduct,
   updateProduct,
-  deleteProduct
-} from '../models/productModel.js';
+  deleteProduct,
+} from "../models/productModel.js";
 
-import { uploadToCloudinary } from '../services/cloudinaryService.js';
+import { uploadToCloudinary } from "../services/cloudinaryService.js";
 
 // Memeriksa angka dari request
 const parseNumber = (value: unknown): number | null => {
-  if (
-    typeof value !== 'string' &&
-    typeof value !== 'number'
-  ) {
+  if (typeof value !== "string" && typeof value !== "number") {
     return null;
   }
 
-  if (typeof value === 'string' && !value.trim()) {
+  if (typeof value === "string" && !value.trim()) {
     return null;
   }
 
@@ -30,32 +27,30 @@ const parseNumber = (value: unknown): number | null => {
 };
 
 // Memeriksa deskripsi produk
-const parseDescription = (
-  value: unknown
-): string | null | undefined => {
+const parseDescription = (value: unknown): string | null | undefined => {
   if (value === undefined || value === null) {
     return null;
   }
 
-  if (typeof value !== 'string') {
+  if (typeof value !== "string") {
     return undefined;
   }
 
   return value.trim() || null;
 };
 
-// Mengambil semua produk
+// Mengambil semua produk aktif
 export const getProducts = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const products = await getAllProducts();
 
     return res.status(200).json({
-      message: 'Berhasil mengambil data produk',
-      data: products
+      message: "Berhasil mengambil data produk",
+      data: products,
     });
   } catch (error) {
     return next(error);
@@ -66,14 +61,14 @@ export const getProducts = async (
 export const getProduct = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const id = parseNumber(req.params.id);
 
     if (id === null || !Number.isInteger(id) || id <= 0) {
       return res.status(400).json({
-        message: 'ID produk tidak valid'
+        message: "ID produk tidak valid",
       });
     }
 
@@ -81,13 +76,13 @@ export const getProduct = async (
 
     if (!Array.isArray(products) || products.length === 0) {
       return res.status(404).json({
-        message: 'Produk tidak ditemukan'
+        message: "Produk tidak ditemukan",
       });
     }
 
     return res.status(200).json({
-      message: 'Berhasil mengambil data produk',
-      data: products[0]
+      message: "Berhasil mengambil data produk",
+      data: products[0],
     });
   } catch (error) {
     return next(error);
@@ -98,21 +93,14 @@ export const getProduct = async (
 export const addProduct = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
-    const {
-      category_id,
-      name,
-      description,
-      price,
-      stock
-    } = req.body ?? {};
+    const { category_id, name, description, price, stock } = req.body ?? {};
 
     const categoryId = parseNumber(category_id);
     const productPrice = parseNumber(price);
-    const productStock =
-      stock === undefined ? 0 : parseNumber(stock);
+    const productStock = stock === undefined ? 0 : parseNumber(stock);
 
     // Validasi kategori
     if (
@@ -121,18 +109,14 @@ export const addProduct = async (
       categoryId <= 0
     ) {
       return res.status(400).json({
-        message: 'Kategori produk tidak valid'
+        message: "Kategori produk tidak valid",
       });
     }
 
     // Validasi nama
-    if (
-      typeof name !== 'string' ||
-      !name.trim() ||
-      name.trim().length > 150
-    ) {
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 150) {
       return res.status(400).json({
-        message: 'Nama produk wajib diisi dan maksimal 150 karakter'
+        message: "Nama produk wajib diisi dan maksimal 150 karakter",
       });
     }
 
@@ -141,14 +125,14 @@ export const addProduct = async (
 
     if (productDescription === undefined) {
       return res.status(400).json({
-        message: 'Deskripsi produk harus berupa teks'
+        message: "Deskripsi produk harus berupa teks",
       });
     }
 
     // Validasi harga
     if (productPrice === null || productPrice <= 0) {
       return res.status(400).json({
-        message: 'Harga produk harus lebih besar dari 0'
+        message: "Harga produk harus lebih besar dari 0",
       });
     }
 
@@ -159,7 +143,7 @@ export const addProduct = async (
       productStock < 0
     ) {
       return res.status(400).json({
-        message: 'Stok produk harus berupa bilangan bulat minimal 0'
+        message: "Stok produk harus berupa bilangan bulat minimal 0",
       });
     }
 
@@ -167,9 +151,7 @@ export const addProduct = async (
     let imageUrl: string | null = null;
 
     if (req.file) {
-      const uploadedImage = await uploadToCloudinary(
-        req.file.buffer
-      );
+      const uploadedImage = await uploadToCloudinary(req.file.buffer);
 
       imageUrl = uploadedImage.secure_url;
     }
@@ -180,13 +162,13 @@ export const addProduct = async (
       productDescription,
       productPrice,
       productStock,
-      imageUrl
+      imageUrl,
     );
 
     return res.status(201).json({
-      message: 'Produk berhasil ditambahkan',
+      message: "Produk berhasil ditambahkan",
       data: result,
-      image: imageUrl
+      image: imageUrl,
     });
   } catch (error) {
     return next(error);
@@ -197,34 +179,25 @@ export const addProduct = async (
 export const editProduct = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const id = parseNumber(req.params.id);
 
     if (id === null || !Number.isInteger(id) || id <= 0) {
       return res.status(400).json({
-        message: 'ID produk tidak valid'
+        message: "ID produk tidak valid",
       });
     }
 
-    const {
-      category_id,
-      name,
-      description,
-      price,
-      stock
-    } = req.body ?? {};
+    const { category_id, name, description, price, stock } = req.body ?? {};
 
     // Memeriksa produk
     const existingProducts = await getProductById(id);
 
-    if (
-      !Array.isArray(existingProducts) ||
-      existingProducts.length === 0
-    ) {
+    if (!Array.isArray(existingProducts) || existingProducts.length === 0) {
       return res.status(404).json({
-        message: 'Produk tidak ditemukan'
+        message: "Produk tidak ditemukan",
       });
     }
 
@@ -241,18 +214,14 @@ export const editProduct = async (
       categoryId <= 0
     ) {
       return res.status(400).json({
-        message: 'Kategori produk tidak valid'
+        message: "Kategori produk tidak valid",
       });
     }
 
     // Validasi nama
-    if (
-      typeof name !== 'string' ||
-      !name.trim() ||
-      name.trim().length > 150
-    ) {
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 150) {
       return res.status(400).json({
-        message: 'Nama produk wajib diisi dan maksimal 150 karakter'
+        message: "Nama produk wajib diisi dan maksimal 150 karakter",
       });
     }
 
@@ -261,7 +230,7 @@ export const editProduct = async (
 
     if (productDescription === undefined) {
       return res.status(400).json({
-        message: 'Deskripsi produk harus berupa teks'
+        message: "Deskripsi produk harus berupa teks",
       });
     }
 
@@ -270,7 +239,7 @@ export const editProduct = async (
 
     if (productPrice === null || productPrice <= 0) {
       return res.status(400).json({
-        message: 'Harga produk harus lebih besar dari 0'
+        message: "Harga produk harus lebih besar dari 0",
       });
     }
 
@@ -283,7 +252,7 @@ export const editProduct = async (
       productStock < 0
     ) {
       return res.status(400).json({
-        message: 'Stok produk harus berupa bilangan bulat minimal 0'
+        message: "Stok produk harus berupa bilangan bulat minimal 0",
       });
     }
 
@@ -291,9 +260,7 @@ export const editProduct = async (
     let imageUrl: string | null = existingProduct.image;
 
     if (req.file) {
-      const uploadedImage = await uploadToCloudinary(
-        req.file.buffer
-      );
+      const uploadedImage = await uploadToCloudinary(req.file.buffer);
 
       imageUrl = uploadedImage.secure_url;
     }
@@ -305,39 +272,45 @@ export const editProduct = async (
       productDescription,
       productPrice,
       productStock,
-      imageUrl
+      imageUrl,
     );
 
     return res.status(200).json({
-      message: 'Produk berhasil diperbarui',
+      message: "Produk berhasil diperbarui",
       data: result,
-      image: imageUrl
+      image: imageUrl,
     });
   } catch (error) {
     return next(error);
   }
 };
 
-// Menghapus produk
+// Menonaktifkan produk (Soft Delete)
 export const removeProduct = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const id = parseNumber(req.params.id);
 
     if (id === null || !Number.isInteger(id) || id <= 0) {
       return res.status(400).json({
-        message: 'ID produk tidak valid'
+        message: "ID produk tidak valid",
       });
     }
 
-    const result = await deleteProduct(id);
+    const result = (await deleteProduct(id)) as ResultSetHeader;
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        message: "Produk tidak ditemukan atau sudah dinonaktifkan",
+      });
+    }
 
     return res.status(200).json({
-      message: 'Produk berhasil dihapus',
-      data: result
+      message: "Produk berhasil dinonaktifkan",
+      data: result,
     });
   } catch (error) {
     return next(error);
