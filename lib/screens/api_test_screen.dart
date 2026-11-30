@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
@@ -59,16 +58,12 @@ class _ApiTestScreenState extends State<ApiTestScreen> {
           children: [
             const Text(
               'Backend Connection Test',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 16),
 
-            if (isLoading)
-              const CircularProgressIndicator(),
+            if (isLoading) const CircularProgressIndicator(),
 
             if (errorMessage != null)
               Text(
@@ -95,12 +90,8 @@ class _ApiTestScreenState extends State<ApiTestScreen> {
 
                   return Card(
                     child: ListTile(
-                      title: Text(
-                        product['name']?.toString() ?? 'Tanpa nama',
-                      ),
-                      subtitle: Text(
-                        'Harga: ${product['price'] ?? '-'}',
-                      ),
+                      title: Text(product['name']?.toString() ?? 'Tanpa nama'),
+                      subtitle: Text('Harga: ${product['price'] ?? '-'}'),
                     ),
                   );
                 },

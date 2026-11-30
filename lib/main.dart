@@ -4,9 +4,10 @@ import 'package:provider/provider.dart';
 
 import 'providers/cart_provider.dart';
 import 'services/auth_service.dart';
+
 import 'screens/login_screen.dart';
-import 'screens/product_catalog_screen.dart';
 import 'screens/admin_dashboard_screen.dart';
+import 'screens/customer_main_screen.dart';
 
 void main() {
   runApp(
@@ -44,7 +45,8 @@ class AuthCheckScreen extends StatelessWidget {
     return FutureBuilder<String?>(
       future: AuthService.getUserRole(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState ==
+            ConnectionState.waiting) {
           return const Scaffold(
             backgroundColor: Color(0xFFFFF8F0),
             body: Center(
@@ -70,7 +72,7 @@ class AuthCheckScreen extends StatelessWidget {
         }
 
         if (role == 'customer') {
-          return const ProductCatalogScreen();
+          return const CustomerMainScreen();
         }
 
         return const LoginScreen();

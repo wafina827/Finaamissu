@@ -1,4 +1,3 @@
-
 class OrderDetailItem {
   final int orderItemId;
   final int productId;
@@ -36,11 +35,7 @@ class OrderPayment {
   final String? status;
   final double? amount;
 
-  const OrderPayment({
-    this.method,
-    this.status,
-    this.amount,
-  });
+  const OrderPayment({this.method, this.status, this.amount});
 
   factory OrderPayment.fromJson(Map<String, dynamic> json) {
     return OrderPayment(
@@ -89,14 +84,12 @@ class OrderDetail {
       ),
       items: itemsData is List
           ? itemsData
-              .map(
-                (item) => OrderDetailItem.fromJson(
-                  Map<String, dynamic>.from(item),
-                ),
-              )
-              .toList()
+                .map(
+                  (item) =>
+                      OrderDetailItem.fromJson(Map<String, dynamic>.from(item)),
+                )
+                .toList()
           : [],
     );
   }
 }
-  

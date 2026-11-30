@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import '../models/product_model.dart';
@@ -17,17 +16,11 @@ class ProductService {
     }
 
     if (productData is! List) {
-      throw Exception(
-        'Format data produk dari server tidak valid.',
-      );
+      throw Exception('Format data produk dari server tidak valid.');
     }
 
     return productData
-        .map(
-          (item) => Product.fromJson(
-            Map<String, dynamic>.from(item),
-          ),
-        )
+        .map((item) => Product.fromJson(Map<String, dynamic>.from(item)))
         .toList();
   }
 
@@ -86,10 +79,7 @@ class ProductService {
   static Future<void> deleteProduct(int id) async {
     final token = await _getAdminToken();
 
-    await ApiService.delete(
-      '/products/$id',
-      token: token,
-    );
+    await ApiService.delete('/products/$id', token: token);
   }
 
   // Mengambil token admin
@@ -97,9 +87,7 @@ class ProductService {
     final token = await AuthService.getToken();
 
     if (token == null || token.isEmpty) {
-      throw Exception(
-        'Sesi admin tidak ditemukan. Silakan login kembali.',
-      );
+      throw Exception('Sesi admin tidak ditemukan. Silakan login kembali.');
     }
 
     return token;

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/order_model.dart';
@@ -9,8 +8,7 @@ class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key});
 
   @override
-  State<OrderHistoryScreen> createState() =>
-      _OrderHistoryScreenState();
+  State<OrderHistoryScreen> createState() => _OrderHistoryScreenState();
 }
 
 class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
@@ -27,15 +25,32 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Future<void> _refreshOrders() async {
-    setState(() {
-      _loadOrders();
-    });
-
+    setState(_loadOrders);
     await _ordersFuture;
   }
 
+  Future<void> _openOrderDetail(int orderId) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrderDetailScreen(orderId: orderId),
+      ),
+    );
+
+    if (!mounted) return;
+
+    setState(_loadOrders);
+  }
+
   String _formatPrice(double price) {
-    return 'Rp ${price.toStringAsFixed(0)}';
+    final value = price.toStringAsFixed(0);
+
+    final formatted = value.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    );
+
+    return 'Rp $formatted';
   }
 
   String _formatDate(DateTime date) {
@@ -72,17 +87,6 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     }
   }
 
-  void _openOrderDetail(int orderId) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => OrderDetailScreen(
-          orderId: orderId,
-        ),
-      ),
-    );
-  }
-
   Widget _buildOrderCard(Order order) {
     final statusColor = _statusColor(order.status);
 
@@ -90,9 +94,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       color: Colors.white,
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openOrderDetail(order.id),
@@ -134,9 +136,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 12),
-
               Row(
                 children: [
                   Icon(
@@ -147,24 +147,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   const SizedBox(width: 8),
                   Text(
                     _formatDate(order.orderDate),
-                    style: TextStyle(
-                      color: Colors.grey.shade700,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade700),
                   ),
                 ],
               ),
-
               const SizedBox(height: 14),
               const Divider(),
               const SizedBox(height: 8),
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Total Pesanan',
-                    style: TextStyle(fontSize: 14),
-                  ),
+                  const Text('Total Pesanan', style: TextStyle(fontSize: 14)),
                   Text(
                     _formatPrice(order.totalPrice),
                     style: const TextStyle(
@@ -175,9 +168,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 12),
-
               const Align(
                 alignment: Alignment.centerRight,
                 child: Row(
@@ -206,6 +197,23 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     );
   }
 
+  Widget _buildEmptyState() {
+    return RefreshIndicator(
+      onRefresh: _refreshOrders,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          SizedBox(height: 180),
+          Icon(Icons.receipt_long_outlined, size: 60, color: Colors.grey),
+          SizedBox(height: 12),
+          Center(
+            child: Text('Belum ada pesanan.', style: TextStyle(fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -219,9 +227,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         future: _ordersFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -257,29 +263,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           final orders = snapshot.data ?? [];
 
           if (orders.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    size: 60,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Belum ada pesanan.',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ],
-              ),
-            );
+            return _buildEmptyState();
           }
 
           return RefreshIndicator(
             onRefresh: _refreshOrders,
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
+              physics: const AlwaysScrollableScrollPhysics(),
               itemCount: orders.length,
               itemBuilder: (context, index) {
                 return _buildOrderCard(orders[index]);

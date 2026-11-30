@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
@@ -40,10 +39,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           : 'Registrasi berhasil!';
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.green,
-        ),
+        SnackBar(content: Text(message), backgroundColor: Colors.green),
       );
 
       Navigator.pop(context);
@@ -51,10 +47,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString()),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(error.toString()), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) {
@@ -82,10 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       backgroundColor: backgroundColor,
       appBar: AppBar(
         backgroundColor: backgroundColor,
-        title: const Text(
-          'Create Account',
-          style: TextStyle(color: darkColor),
-        ),
+        title: const Text('Create Account', style: TextStyle(color: darkColor)),
       ),
       body: SafeArea(
         child: Center(
@@ -157,8 +147,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         return 'Email tidak boleh kosong';
                       }
 
-                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                          .hasMatch(value.trim())) {
+                      if (!RegExp(
+                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                      ).hasMatch(value.trim())) {
                         return 'Format email tidak valid';
                       }
 
@@ -214,8 +205,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         onPressed: () {
                           setState(() {
-                            _obscureConfirmPassword =
-                                !_obscureConfirmPassword;
+                            _obscureConfirmPassword = !_obscureConfirmPassword;
                           });
                         },
                       ),
@@ -251,9 +241,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                       child: _isLoading
-                          ? const CircularProgressIndicator(
-                              color: Colors.white,
-                            )
+                          ? const CircularProgressIndicator(color: Colors.white)
                           : const Text(
                               'REGISTER',
                               style: TextStyle(
