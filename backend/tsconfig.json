@@ -6,6 +6,7 @@
     "rootDir": "./src",
     "outDir": "./dist",
     "types": ["node"],
+    "typeRoots": ["./node_modules/@types"],
     "sourceMap": true,
     "strict": true,
     "esModuleInterop": true,
