@@ -1,5 +1,6 @@
 class ApiConfig {
-  static const String baseUrl = 'http://192.168.18.25:3000/api';
+  static const String baseUrl =
+      'https://finaamissu-kr9b-git-backend-zz-zs.vercel.app/api';
 
   static const String authUrl = '$baseUrl/auth';
   static const String productUrl = '$baseUrl/products';

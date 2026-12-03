@@ -1,7 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 
+import 'package:http_parser/http_parser.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 
 import '../config/api_config.dart';
 
@@ -75,7 +76,7 @@ class ApiService {
     String endpoint,
     Map<String, String> fields, {
     String? token,
-    File? image,
+    XFile? image,
   }) async {
     final request = http.MultipartRequest(
       'POST',
@@ -91,7 +92,16 @@ class ApiService {
     request.fields.addAll(fields);
 
     if (image != null) {
-      request.files.add(await http.MultipartFile.fromPath('image', image.path));
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          await image.readAsBytes(),
+          filename: image.name,
+          contentType: image.mimeType == null
+              ? null
+              : MediaType.parse(image.mimeType!),
+        ),
+      );
     }
 
     final streamedResponse = await request.send();
@@ -105,7 +115,7 @@ class ApiService {
     String endpoint,
     Map<String, String> fields, {
     String? token,
-    File? image,
+    XFile? image,
   }) async {
     final request = http.MultipartRequest(
       'PUT',
@@ -121,7 +131,16 @@ class ApiService {
     request.fields.addAll(fields);
 
     if (image != null) {
-      request.files.add(await http.MultipartFile.fromPath('image', image.path));
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          await image.readAsBytes(),
+          filename: image.name,
+          contentType: image.mimeType == null
+              ? null
+              : MediaType.parse(image.mimeType!),
+        ),
+      );
     }
 
     final streamedResponse = await request.send();

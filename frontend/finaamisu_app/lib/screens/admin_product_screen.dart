@@ -1,5 +1,5 @@
 
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -528,7 +528,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   static const Color border = Color(0xFFECE7E0);
 
   int? _selectedCategoryId;
-  File? _selectedImage;
+  XFile? _selectedImage;
+  Uint8List? _selectedImageBytes;
 
   bool _isSaving = false;
   String? _errorMessage;
@@ -586,9 +587,12 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       );
 
       if (image == null || !mounted) return;
+      final imageBytes = await image.readAsBytes();
+      if (!mounted) return;
 
       setState(() {
-        _selectedImage = File(image.path);
+        _selectedImage = image;
+        _selectedImageBytes = imageBytes;
       });
     } catch (error) {
       if (!mounted) return;
@@ -876,8 +880,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
   Widget _buildImagePreview(Product? product) {
     if (_selectedImage != null) {
-      return Image.file(
-        _selectedImage!,
+      return Image.memory(
+        _selectedImageBytes!,
         fit: BoxFit.cover,
       );
     }

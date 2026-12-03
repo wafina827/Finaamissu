@@ -1,5 +1,5 @@
 
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/product_model.dart';
 import 'api_service.dart';
@@ -51,7 +51,7 @@ class ProductService {
     required String description,
     required double price,
     required int stock,
-    File? image,
+    XFile? image,
   }) async {
     final token = await _getAdminToken();
 
@@ -77,7 +77,7 @@ class ProductService {
     required String description,
     required double price,
     required int stock,
-    File? image,
+    XFile? image,
   }) async {
     final token = await _getAdminToken();
 
